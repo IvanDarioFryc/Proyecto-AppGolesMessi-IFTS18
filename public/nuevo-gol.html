@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cargar Nuevo Gol</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="main-header">
+  <h1>Cargar Nuevo Gol</h1>
+  <div class="header-buttons">
+    <button id="btnVolver" onclick="window.location.href='index.html'">Volver</button>
+  </div>
+</header>
+
+  <main>
+    <form id="formNuevoGol">
+      <label>Fecha:</label>
+      <input type="date" name="Fecha" required><br>
+
+      <label>Resultado:</label>
+      <input type="text" name="Resultado" required><br>
+
+      <label>Instancia:</label>
+      <input type="text" name="Instancia"><br>
+
+      <label>Resultado AM:</label>
+      <input type="text" name="Resultado_AM"><br>
+
+      <label>Minuto:</label>
+      <input type="text" name="Minuto"><br>
+
+      <label>Temporada:</label>
+      <select name="Desc_Temporada" required>
+        <option value="">Seleccionar Temporada...</option>
+      </select><br>
+
+      <label>Competición:</label>
+      <select name="Desc_Competicion" required>
+        <option value="">Seleccionar Competición...</option>
+      </select><br>
+
+      <label>Sede:</label>
+      <select name="Desc_Sede" required>
+        <option value="">Seleccionar Sede...</option>
+      </select><br>
+
+      <label>Club:</label>
+      <select name="Desc_Club" required>
+        <option value="">Seleccionar Club...</option>
+      </select><br>
+
+      <label>Oponente:</label>
+      <select name="Desc_Oponente" required>
+        <option value="">Seleccionar Oponente...</option>
+      </select><br>
+
+      <label>Posición:</label>
+      <select name="Desc_Posicion">
+        <option value="">Seleccionar Posición...</option>
+      </select><br>
+
+      <label>Tipo de Gol:</label>
+      <select name="Desc_Tipo_Gol">
+        <option value="">Seleccionar Tipo de Gol...</option>
+      </select><br>
+
+      <label>Asistidor:</label>
+      <select name="Nombre_Asistidor">
+        <option value="">Seleccionar Asistidor...</option>
+      </select><br>
+
+      <button type="submit">Guardar Gol</button>
+    </form>
+  </main>
+
+  <script>
+    // Función para llenar un select desde un endpoint
+    async function fillSelect(selectName, endpoint, campo) {
+      const select = document.querySelector(`select[name="${selectName}"]`);
+      try {
+        const res = await fetch(endpoint);
+        const data = await res.json();
+        data.forEach(item => {
+          const option = document.createElement('option');
+          option.value = item[campo];
+          option.textContent = item[campo];
+          select.appendChild(option);
+        });
+      } catch (err) {
+        console.error(`Error al cargar ${selectName}:`, err);
+      }
+    }
+
+    // Cargar todos los select al iniciar
+    fillSelect('Desc_Temporada', '/api/temporadas', 'Desc_Temporada');
+    fillSelect('Desc_Competicion', '/api/competiciones', 'Desc_Competicion');
+    fillSelect('Desc_Sede', '/api/sedes', 'Desc_Sede');
+    fillSelect('Desc_Club', '/api/clubs', 'Desc_Club');
+    fillSelect('Desc_Oponente', '/api/oponentes', 'Desc_Oponente');
+    fillSelect('Desc_Posicion', '/api/posiciones', 'Desc_Posicion');
+    fillSelect('Desc_Tipo_Gol', '/api/tiposgol', 'Desc_Tipo_Gol');
+    fillSelect('Nombre_Asistidor', '/api/asistidores', 'Nombre_Asistidor');
+
+    // Manejo del submit
+    document.getElementById('formNuevoGol').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const formData = Object.fromEntries(new FormData(e.target));
+
+      const res = await fetch('/api/goles', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(formData)
+      });
+
+      const data = await res.json();
+      if(data.success){
+        alert('Gol cargado correctamente!');
+        window.location.href = '/';
+      } else {
+        alert('Error: ' + data.error);
+      }
+    });
+  </script>
+</body>
+</html>

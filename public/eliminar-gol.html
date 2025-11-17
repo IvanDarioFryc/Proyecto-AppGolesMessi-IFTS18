@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Eliminar Gol</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="pagina-eliminar">
+  <h1>Eliminar Gol</h1>
+
+  <div class="bloque-eliminar">
+    <label for="temporada">Seleccionar temporada:</label>
+    <select id="temporada"></select>
+    <button id="btnSeleccionarTemporada">Seleccionar</button>
+
+    <div id="contenedorGoles" style="display:none;">
+      <label for="gol">Seleccionar gol:</label>
+      <select id="gol"></select>
+      <button id="btnSeleccionarGol">Seleccionar</button>
+    </div>
+
+    <div id="detalleGol" style="display:none;">
+      <h2>Detalle del gol</h2>
+      <table id="tablaGol" border="1"></table>
+      <button id="btnEliminar">Eliminar</button>
+    </div>
+  </div>
+  <button id="btnVolverEliminar" class="btn-volver-eliminar">Volver</button>
+
+
+  <!-- =============================== -->
+  <!-- 🟢 LOGIN MODAL -->
+  <!-- =============================== -->
+  <div id="loginModal" class="modal">
+    <div class="modal-content">
+      <h2>Iniciar sesión</h2>
+      <label for="usuario">Usuario</label>
+      <input type="text" id="usuario" placeholder="Ingrese usuario">
+      <label for="contrasena">Contraseña</label>
+      <input type="password" id="contrasena" placeholder="Ingrese contraseña">
+      <button id="btnLoginEnviar">Enviar</button>
+      <p id="loginError" style="color:red; display:none;">Usuario o contraseña incorrectos</p>
+    </div>
+  </div>
+
+
+
+
+  <!-- 🔽 SCRIPT EMBEBIDO -->
+  <script>
+    document.addEventListener("DOMContentLoaded", async () => {
+      const temporadaSelect = document.getElementById("temporada");
+      const golSelect = document.getElementById("gol");
+      const contenedorGoles = document.getElementById("contenedorGoles");
+      const detalleGol = document.getElementById("detalleGol");
+      const tablaGol = document.getElementById("tablaGol");
+
+      // 🟢 Cargar temporadas
+      try {
+        const res = await fetch("/api/temporadas-con-id");
+        const temporadas = await res.json();
+
+        temporadas.forEach(t => {
+          const option = document.createElement("option");
+          option.value = t.Id_Temporada;
+          option.textContent = t.Desc_Temporada;
+          temporadaSelect.appendChild(option);
+        });
+      } catch (err) {
+        console.error("Error al cargar temporadas:", err);
+      }
+
+      // 🟡 Seleccionar temporada → mostrar goles
+      document.getElementById("btnSeleccionarTemporada").addEventListener("click", async () => {
+        const idTemporada = temporadaSelect.value;
+        if (!idTemporada) return alert("Seleccioná una temporada.");
+
+        const res = await fetch(`/api/goles-por-temporada/${idTemporada}`);
+        const goles = await res.json();
+
+        golSelect.innerHTML = "<option value=''>-- Seleccionar gol --</option>";
+        goles.forEach(g => {
+          const opt = document.createElement("option");
+          opt.value = g.Id_Gol;
+          opt.textContent = g.Id_Gol;
+          golSelect.appendChild(opt);
+        });
+
+        contenedorGoles.style.display = "block";
+      });
+
+      // 🟣 Seleccionar gol → mostrar detalles
+      document.getElementById("btnSeleccionarGol").addEventListener("click", async () => {
+        const idGol = golSelect.value;
+        if (!idGol) return alert("Seleccioná un gol.");
+
+        const res = await fetch(`/api/gol/${idGol}`);
+        const gol = await res.json();
+
+        // Limpiar tabla
+        tablaGol.innerHTML = `
+          <tr>
+            <th>Id_Gol</th>
+            <th>Temporada</th>
+            <th>Instancia</th>
+            <th>Fecha</th>
+            <th>Sede</th>
+            <th>Club</th>
+            <th>Oponente</th>
+            <th>Resultado</th>
+            <th>Posicion</th>
+            <th>Minuto</th>
+            <th>Resultado_AM</th>
+            <th>Tipo de Gol</th>
+            <th>Asistidor</th>
+            <th>Competencia</th>
+          </tr>
+          <tr>
+            <td>${gol.Id_Gol}</td>
+            <td>${gol.Desc_Temporada}</td>
+            <td>${gol.Instancia || ""}</td>
+            <td>${new Date(gol.Fecha).toLocaleDateString()}</td>
+            <td>${gol.Desc_Sede}</td>
+            <td>${gol.Desc_Club}</td>
+            <td>${gol.Desc_Oponente}</td>
+            <td>${gol.Resultado}</td>
+            <td>${gol.Desc_Posicion}</td>
+            <td>${gol.Minuto}</td>
+            <td>${gol.Resultado_AM}</td>
+            <td>${gol.Desc_Tipo_Gol}</td>
+            <td>${gol.Nombre_Asistidor}</td>
+            <td>${gol.Desc_Competicion}</td>
+          </tr>
+        `;
+
+        detalleGol.style.display = "block";
+      });
+
+      // 🔴 Eliminar gol
+      document.getElementById("btnEliminar").addEventListener("click", async () => {
+        const idGol = golSelect.value;
+        if (!idGol) return alert("Seleccioná un gol.");
+
+        if (!confirm("¿Seguro que querés eliminar este gol?")) return;
+
+        const res = await fetch(`/api/gol/${idGol}`, { method: "DELETE" });
+        const data = await res.json();
+
+        alert(data.message || "Gol eliminado.");
+
+        detalleGol.style.display = "none";
+        contenedorGoles.style.display = "none";
+      });
+    });
+        document.getElementById("btnVolverEliminar").addEventListener("click", () => {
+      window.location.href = "index.html";
+    });
+
+    
+  </script>
+</body>
+</html>

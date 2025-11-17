@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Goles de Messi</title>
+  <link rel="stylesheet" href="style.css" />
+
+  <!-- Librería Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+  <header class="main-header">
+  <h1>Goles de Messi</h1>
+  <nav class="header-buttons">
+    <button id="btnNuevoGol">Nuevo Gol</button>
+    <button id="btnEliminarGol">Eliminar Gol</button>
+    <button id="btnModificarGol">Modificar Gol</button>
+  </nav>
+</header>
+  
+</header>
+
+  <main>
+    <!-- 🟢 SECCIÓN: Tabla de goles -->
+    <section class="table-container">
+      <h2>Últimos goles</h2>
+      <table id="tablaGoles">
+        <thead>
+          <tr>
+            <th>Fecha</th>
+            <th>Oponente</th>
+            <th>Competición</th>
+            <th>Resultado</th>
+            <th>Sede</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+
+      <button id="btnCargar">Cargar goles</button>
+    </section>
+
+    <!-- 🟠 SECCIÓN: Gráfico de torta -->
+    <section id="grafico-tipo-container" class="chart-container">
+      <h2>Distribución de goles por tipo</h2>
+      <canvas id="graficoTipoGol"></canvas>
+      <button id="btnGraficoTipo">Mostrar gráfico</button>
+    </section>
+
+    <!-- 🟣 SECCIÓN: Gráfico de goles por competencia -->
+    <section id="grafico-competencia-container" class="chart-container">
+      <h2>Goles por competencia</h2>
+      <canvas id="graficoCompetencia"></canvas>
+      <button id="btnGraficoCompetencia">Mostrar gráfico</button>
+    </section>
+
+    <!-- 🔵 SECCIÓN: Gráfico de goles por temporada -->
+    <section id="grafico-temporada-container" class="chart-container">
+      <h2>Goles por temporada</h2>
+      <canvas id="graficoTemporada"></canvas>
+      <button id="btnGraficoTemporada">Mostrar gráfico</button>
+    </section>
+
+    <!-- 🔵 SECCIÓN: Gráfico de goles por Oponente -->
+    <section id="grafico-oponente-container" class="chart-container">
+      <h2>Goles por Oponente (Top 10)</h2>
+      <canvas id="graficoOponente"></canvas>
+      <button id="btnGraficoOponente">Mostrar gráfico</button>
+    </section>
+
+    <!-- =============================== -->
+    <!-- 🟢 SECCIÓN: Estadísticas rápidas -->
+    <!-- =============================== -->
+    <section class="stats-container">
+      <div class="stat-box" id="totalGoles">
+        <h3>Goles totales</h3>
+        <p class="stat-number">0</p>
+      </div>
+      <div class="stat-box" id="totalTemporadas">
+        <h3>Temporadas totales</h3>
+        <p class="stat-number">0</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>© 2025 Goles de Messi — Todos los derechos reservados ⚽</p>
+  </footer>
+
+  <!-- =============================== -->
+  <!-- 🟢 LOGIN MODAL ÚNICO -->
+  <!-- =============================== -->
+  <div id="loginModal" class="modal">
+    <div class="modal-content">
+      <h2>Iniciar sesión</h2>
+      <label for="usuario">Usuario</label>
+      <input type="text" id="usuario" placeholder="Ingrese usuario">
+      <label for="contrasena">Contraseña</label>
+      <input type="password" id="contrasena" placeholder="Ingrese contraseña">
+      <button id="btnLoginEnviar">Enviar</button>
+      <p id="loginError" style="color:red; display:none;">Usuario o contraseña incorrectos</p>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+

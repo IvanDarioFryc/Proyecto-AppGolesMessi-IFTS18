@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Modificar Gol</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="pagina-modificar">
+  <h1>Modificar Gol</h1>
+
+  <div class="bloque-modificar">
+    <label for="temporada">Seleccionar temporada:</label>
+    <select id="temporada"></select>
+    <button id="btnSeleccionarTemporada">Seleccionar</button>
+
+    <div id="contenedorGoles" style="display:none;">
+      <label for="gol">Seleccionar gol:</label>
+      <select id="gol"></select>
+      <button id="btnSeleccionarGol">Seleccionar</button>
+    </div>
+
+    <div id="detalleGol" style="display:none;">
+      <h2>Detalle del gol</h2>
+      <form id="formModificarGol">
+        <label>Temporada</label>
+        <select id="selectTemporada"></select>
+
+        <label>Instancia</label>
+        <input type="text" id="inputInstancia">
+
+        <label>Fecha</label>
+        <input type="date" id="inputFecha">
+
+        <label>Sede</label>
+        <select id="selectSede"></select>
+
+        <label>Club</label>
+        <select id="selectClub"></select>
+
+        <label>Oponente</label>
+        <select id="selectOponente"></select>
+
+        <label>Resultado</label>
+        <input type="text" id="inputResultado">
+
+        <label>Posición</label>
+        <select id="selectPosicion"></select>
+
+        <label>Minuto</label>
+        <input type="text" id="inputMinuto">
+
+        <label>Resultado AM</label>
+        <input type="text" id="inputResultadoAM">
+
+        <label>Tipo de Gol</label>
+        <select id="selectTipoGol"></select>
+
+        <label>Asistidor</label>
+        <select id="selectAsistidor"></select>
+
+        <label>Competición</label>
+        <select id="selectCompeticion"></select>
+
+        <button type="submit">Modificar Gol</button>
+      </form>
+    </div>
+  </div>
+
+  <button id="btnVolverModificar" class="btn-volver-modificar">Volver</button>
+
+  <!-- LOGIN MODAL -->
+  <div id="loginModal" class="modal">
+    <div class="modal-content">
+      <h2>Iniciar sesión</h2>
+      <label for="usuario">Usuario</label>
+      <input type="text" id="usuario" placeholder="Ingrese usuario">
+      <label for="contrasena">Contraseña</label>
+      <input type="password" id="contrasena" placeholder="Ingrese contraseña">
+      <button id="btnLoginEnviar">Enviar</button>
+      <p id="loginError" style="color:red; display:none;">Usuario o contraseña incorrectos</p>
+    </div>
+  </div>
+
+  <script>
+document.addEventListener("DOMContentLoaded", async () => {
+  const temporadaSelect = document.getElementById("temporada");
+  const golSelect = document.getElementById("gol");
+  const contenedorGoles = document.getElementById("contenedorGoles");
+  const detalleGol = document.getElementById("detalleGol");
+
+  // Variable para guardar el ID del gol seleccionado
+  let idGolSeleccionado = null;
+
+  // 🟢 Cargar temporadas en el select principal
+  try {
+    const res = await fetch("/api/temporadas-con-id");
+    const temporadas = await res.json();
+    temporadas.forEach(t => {
+      const option = document.createElement("option");
+      option.value = t.Id_Temporada;
+      option.textContent = t.Desc_Temporada;
+      temporadaSelect.appendChild(option);
+    });
+  } catch (err) {
+    console.error("Error al cargar temporadas:", err);
+  }
+
+  // 🟡 Seleccionar temporada → mostrar goles
+  document.getElementById("btnSeleccionarTemporada").addEventListener("click", async () => {
+    const idTemporada = temporadaSelect.value;
+    if (!idTemporada) return alert("Seleccioná una temporada.");
+
+    const res = await fetch(`/api/goles-por-temporada/${idTemporada}`);
+    const goles = await res.json();
+
+    golSelect.innerHTML = "<option value=''>-- Seleccionar gol --</option>";
+    goles.forEach(g => {
+      const opt = document.createElement("option");
+      opt.value = g.Id_Gol;
+      opt.textContent = g.Id_Gol;
+      golSelect.appendChild(opt);
+    });
+
+    contenedorGoles.style.display = "block";
+  });
+
+  /// 🟣 Seleccionar gol → mostrar detalle y llenar selects del formulario
+      document.getElementById("btnSeleccionarGol").addEventListener("click", async () => {
+        idGolSeleccionado = golSelect.value;
+        if (!idGolSeleccionado) return alert("Seleccioná un gol.");
+
+        try {
+          const res = await fetch(`/api/gol/${idGolSeleccionado}`);
+          const gol = await res.json();
+
+          detalleGol.style.display = "block";
+
+          // Prellenar inputs simples
+          document.getElementById("inputInstancia").value = gol.Instancia || "";
+          document.getElementById("inputFecha").value = gol.Fecha ? gol.Fecha.split('T')[0] : "";
+          document.getElementById("inputResultado").value = gol.Resultado || "";
+          document.getElementById("inputMinuto").value = gol.Minuto || "";
+          document.getElementById("inputResultadoAM").value = gol.Resultado_AM || "";
+
+          // Configuración de selects: id del select, id actual, endpoint, idKey, descKey
+          const selects = [
+              {id:"selectTemporada", valorId: gol.Id_Temporada, endpoint:"/api/temporadas", idKey:"Id_Temporada", descKey:"Desc_Temporada"},
+              {id:"selectSede", valorId: gol.Id_Sede, endpoint:"/api/sedes", idKey:"Id_Sede", descKey:"Desc_Sede"},
+              {id:"selectClub", valorId: gol.Id_Club, endpoint:"/api/clubs", idKey:"Id_Club", descKey:"Desc_Club"},
+              {id:"selectOponente", valorId: gol.Id_Oponente, endpoint:"/api/oponentes", idKey:"Id_Oponente", descKey:"Desc_Oponente"},
+              {id:"selectPosicion", valorId: gol.Id_Posicion, endpoint:"/api/posiciones", idKey:"Id_Posicion", descKey:"Desc_Posicion"},
+              {id:"selectTipoGol", valorId: gol.Id_Tipo_Gol, endpoint:"/api/tiposgol", idKey:"Id_Tipo_Gol", descKey:"Desc_Tipo_Gol"},
+              {id:"selectAsistidor", valorId: gol.Id_Asistidor || null, endpoint:"/api/asistidores", idKey:"Id_Asistidor", descKey:"Nombre_Asistidor"},
+              {id:"selectCompeticion", valorId: gol.Id_Competicion, endpoint:"/api/competiciones", idKey:"Id_Competicion", descKey:"Desc_Competicion"}
+            ];
+
+            for (const s of selects) {
+              const select = document.getElementById(s.id);
+              select.innerHTML = ""; // limpiar select
+
+              // Opción genérica inicial
+              const opcionSeleccionar = document.createElement("option");
+              opcionSeleccionar.value = "";
+              opcionSeleccionar.textContent = "-- Seleccionar --";
+              select.appendChild(opcionSeleccionar);
+
+              try {
+                const res = await fetch(s.endpoint);
+                const datos = await res.json();
+
+                let encontrado = false;
+                datos.forEach(d => {
+                  const opt = document.createElement("option");
+                  opt.value = d[s.idKey];
+                  opt.textContent = d[s.descKey];
+
+                  if (String(d[s.idKey]) === String(s.valorId)) {
+                    opt.selected = true;
+                    encontrado = true;
+                  }
+
+                  select.appendChild(opt);
+                });
+
+                // Si el valor no estaba en la lista, seleccionamos "-- Seleccionar --"
+                if (!encontrado) {
+                  opcionSeleccionar.selected = true;
+                }
+
+              } catch (err) {
+                console.error(`Error al cargar ${s.id}:`, err);
+              }
+            }
+
+        } catch (err) {
+          console.error("Error al cargar gol:", err);
+          alert("Hubo un error al cargar el gol seleccionado.");
+        }
+      });
+
+
+
+
+
+
+  // Volver a index
+  document.getElementById("btnVolverModificar").addEventListener("click", () => {
+    window.location.href = "index.html";
+  });
+
+  // Submit del formulario → PUT al endpoint
+document.getElementById("formModificarGol").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (!idGolSeleccionado) return alert("No se ha seleccionado ningún gol para modificar.");
+
+  // Construir payload con conversión a números y manejo de null
+  const payload = {
+    Id_Temporada: Number(document.getElementById("selectTemporada").value),
+    Instancia: document.getElementById("inputInstancia").value || null,
+    Fecha: document.getElementById("inputFecha").value || null,
+    Id_Sede: Number(document.getElementById("selectSede").value),
+    Id_Club: Number(document.getElementById("selectClub").value),
+    Id_Oponente: Number(document.getElementById("selectOponente").value),
+    Resultado: document.getElementById("inputResultado").value || null,
+    Id_Posicion: Number(document.getElementById("selectPosicion").value),
+    Minuto: document.getElementById("inputMinuto").value || null,
+    Resultado_AM: document.getElementById("inputResultadoAM").value || null,
+    Id_Tipo_Gol: Number(document.getElementById("selectTipoGol").value),
+    Id_Asistidor: document.getElementById("selectAsistidor").value 
+                    ? Number(document.getElementById("selectAsistidor").value) 
+                    : null, // este campo acepta NULL
+    Id_Competicion: Number(document.getElementById("selectCompeticion").value)
+  };
+
+  // Validación de campos obligatorios
+  const camposObligatorios = ["Id_Temporada","Id_Sede","Id_Club","Id_Oponente","Id_Posicion","Id_Tipo_Gol","Id_Competicion"];
+  for (const campo of camposObligatorios) {
+    if (!payload[campo] || isNaN(payload[campo])) {
+      return alert(`Debes seleccionar un valor válido para ${campo}`);
+    }
+  }
+
+  try {
+    const res = await fetch(`/api/gol/${idGolSeleccionado}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+
+    if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
+
+    const data = await res.json();
+    alert(data.message || "Gol modificado correctamente.");
+  } catch (err) {
+    console.error("Error al modificar el gol:", err);
+    alert("Hubo un error al modificar el gol.");
+  }
+});
+});
+</script>
+</body>
+</html>
